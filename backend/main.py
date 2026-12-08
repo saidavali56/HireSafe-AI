@@ -50,7 +50,16 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL")
-JWT_SECRET = os.getenv("JWT_SECRET")
+
+# Accept the canonical variable and the older alias to avoid a
+# deployment crash if JWT_SECRET_KEY was configured in Render.
+# Keep JWT_SECRET as the recommended environment-variable name.
+JWT_SECRET = (
+    os.getenv("JWT_SECRET")
+    or os.getenv("JWT_SECRET_KEY")
+    or ""
+).strip()
+
 ACCESS_TOKEN_MINUTES = int(
     os.getenv("ACCESS_TOKEN_MINUTES", "120")
 )
@@ -75,9 +84,14 @@ ADMIN_BOOTSTRAP_PASSWORD = os.getenv(
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL missing in .env")
 
-if not JWT_SECRET or len(JWT_SECRET) < 32:
+if not JWT_SECRET:
     raise RuntimeError(
-        "JWT_SECRET must contain at least 32 characters"
+        "JWT_SECRET is missing. Add JWT_SECRET in the Render Web Service Environment."
+    )
+
+if len(JWT_SECRET) < 32:
+    raise RuntimeError(
+        "JWT_SECRET is too short. Set it to a secret containing at least 32 characters."
     )
 
 client = (
