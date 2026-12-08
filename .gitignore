@@ -1,0 +1,18 @@
+# Environment files and secrets
+.env
+.env.*
+*.env
+
+# Python environments and cache
+venv/
+.venv/
+**/venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+
+# JavaScript dependencies and build output
+node_modules/
+**/node_modules/
+dist/
+**/dist/
